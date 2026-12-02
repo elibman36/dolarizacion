@@ -39,9 +39,9 @@ TABLERO = "https://dolar.fund.ar/"
 SUSCRIPCION = "elibman@fund.ar"
 # "Explicado fácil" en tres líneas: va en cada envío de las claves.
 RESUMEN = ("El Termómetro cambiario mide, de 0 a 100, la presión sobre el peso. Junta 13 señales "
-           "(el dólar, las reservas, la tasa, la cobertura en dólares y la deuda) y las escucha como a un coro: "
-           "cuando muchas suben a la vez, el índice sube. Cerca de 50 todo está normal; arriba de 65 hay tensión "
-           "y abajo de 35, calma.")
+           "(el dólar, las reservas, la tasa, la cobertura en dólares y la deuda) y las mira como a una clase de zumba: "
+           "siempre hay alguien que va para el otro lado, pero cuando la mayoría se mueve junta, el índice se mueve con ella. "
+           "Cerca de 50 todo está normal; arriba de 65 hay tensión y abajo de 35, calma.")
 ASSETS = Path(__file__).parent / "assets"
 ICONO = ASSETS / "icono_fundar_blanco.png"
 LOGO_NEGRO = ASSETS / "logo_fundar_negro.png"
@@ -339,10 +339,10 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
   <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Qué es</h2>
     <p style="{txt};margin-top:6px">Es un <b style="color:{INK}">termómetro de la presión sobre el peso</b>. Va de 0 a 100. Cerca de 50 todo está normal; arriba de 65 sube la tensión y, cerca de 100, el termómetro entra en ebullición: cada vez más gente quiere sacarse los pesos de encima; abajo de 35 hay enfriamiento y calma.</p></td></tr>
   {hoy}
-  <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Cómo funciona: un coro de 13 voces</h2>
-    <p style="{txt};margin-top:6px">Mira 13 señales todos los días. Pensalas como un coro: cada señal es una voz que, según lo que pase, empuja el termómetro para arriba o para abajo (y si pasa lo contrario, empuja para el otro lado).</p>
-    <p style="{txt};margin-top:10px">Para saber qué canta un coro no alcanza con escuchar una voz suelta: importa lo que canta la mayoría a la vez. Por eso las señales que se mueven junto con las demás pesan más, y las que van por su cuenta, o desafinan, pesan menos. Así, un dato raro de un día no cambia la canción. El nombre técnico de esta forma de ponderar es <b style="color:{INK}">componentes principales</b>.</p>
-    <p style="{txt};margin-top:10px">Las voces están agrupadas en tres cuerdas, los subíndices:</p></td></tr>
+  <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Cómo funciona: una clase de zumba de 13 señales</h2>
+    <p style="{txt};margin-top:6px">Mira 13 señales todos los días. Pensalas como una clase de zumba: cada señal es alguien que baila y, según lo que pase, se mueve para un lado o para el otro, empujando el termómetro para arriba o para abajo.</p>
+    <p style="{txt};margin-top:10px">Para saber hacia dónde va la clase no alcanza con mirar a una sola persona: siempre hay alguien que se equivoca y va para el lado contrario. Lo que importa es hacia dónde se mueve la mayoría a la vez. Por eso las señales que se mueven junto con las demás pesan más, y las que van por su cuenta pesan menos. Así, un dato raro de un día no cambia el baile. El nombre técnico de esta forma de ponderar es <b style="color:{INK}">componentes principales</b>.</p>
+    <p style="{txt};margin-top:10px">Las señales están agrupadas en tres filas de la clase, los subíndices:</p></td></tr>
   {bloques}
   <tr><td style="padding:10px 0 0"><p style="{txt}">No mira un día suelto: hace el <b style="color:{INK}">promedio del último mes</b>, para que un día raro no lo vuelva loco. Y cada señal se compara con lo que pasó en los <b style="color:{INK}">dos años anteriores</b>: si algo se mueve mucho más que de costumbre, pesa más.</p></td></tr>
   <tr><td align="center" style="padding:26px 0 0">
@@ -358,7 +358,7 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
              "Es un termómetro de la presión sobre el peso. Va de 0 a 100. Cerca de 50 todo está normal; arriba de 65 sube la tensión y, cerca de 100, el termómetro entra en ebullición: cada vez más gente quiere sacarse los pesos de encima; abajo de 35 hay enfriamiento y calma.", ""]
     if h.get("indice") is not None:
         plano += [f"Hoy marca {_signo(h['indice'])} ({_tramo(h['indice']).lower()}).", ""]
-    plano += ["CÓMO FUNCIONA: UN CORO DE 13 VOCES", "", "Cada señal es una voz que empuja el termómetro para arriba o para abajo. Las que se mueven junto con las demás pesan más; las que van por su cuenta, menos (componentes principales).", ""]
+    plano += ["CÓMO FUNCIONA: UNA CLASE DE ZUMBA DE 13 SEÑALES", "", "Cada señal es alguien que baila y empuja el termómetro para arriba o para abajo. Siempre hay alguien que va para el otro lado: importa hacia dónde se mueve la mayoría. Las señales que se mueven junto con las demás pesan más; las que van por su cuenta, menos (componentes principales).", ""]
     for nombre, _, items in VOCES:
         plano.append(nombre.upper())
         plano += [f"- {t}: {'sube' if s_ else 'baja'} ({q})" for t, s_, q in items]
@@ -400,7 +400,7 @@ def armar_invitacion(remitente: str, para: list[str], datos: Path | None = None)
      b("La dolarización de portafolios:") + " si los ahorristas compran dólares, si se mueven los depósitos, cuánta devaluación esperan los futuros y cuánta cobertura da el Estado: el Tesoro con el dólar linked y el Banco Central con futuros.",
      b("La extranjerización:") + " el contado con liqui y el riesgo país, o sea, cuántos quieren irse de los activos argentinos."])}
 <h2 style="{h2}">¿Cómo se arma el número?</h2>
-<p style="{txt}">Piensen en un coro de {n} voces. Cada indicador es una voz que empuja el termómetro para arriba o para abajo. Para saber qué canta un coro no alcanza con escuchar una voz suelta: importa lo que canta la mayoría a la vez. Cuando aparece presión sobre el peso, muchos indicadores se mueven juntos: caen las reservas, sube el contado con liqui, sube el riesgo país. Las voces que acompañan ese movimiento común pesan más; las que van por su cuenta, o desafinan, pesan menos. Así, un dato raro de un día no cambia la canción.</p>
+<p style="{txt}">Piensen en una clase de zumba con {n} personas. Cada indicador es alguien que baila y empuja el termómetro para arriba o para abajo. Para saber hacia dónde va la clase no alcanza con mirar a una sola: siempre hay alguien que se equivoca y va para el lado contrario. Importa hacia dónde se mueve la mayoría a la vez. Cuando aparece presión sobre el peso, muchos indicadores se mueven juntos: caen las reservas, sube el contado con liqui, sube el riesgo país. Los indicadores que acompañan ese movimiento común pesan más; los que van por su cuenta pesan menos. Así, un dato raro de un día no cambia el baile.</p>
 <p style="{txt}">El nombre técnico de esta forma de ponderar es {b("componentes principales")}, y lo decide la estadística, no nosotros a ojo. Hoy los tres subíndices pesan parecido: presión cambiaria {pc("cambiaria")}, dolarización {pc("dolarizacion")} y extranjerización {pc("extranjerizacion")}. Tres reglas para que la estadística no se desboque:</p>
 {ul(["ningún indicador puede empujar en contra de su sentido económico;", "ninguno pesa menos del 10% de su subíndice;", "los pesos se recalculan con cada actualización."])}
 <p style="{txt}">Arriba de todo hay un botón, "Explicado fácil", que lo cuenta sin una sola fórmula. Al lado está el anexo metodológico, con la tabla de pesos y la bibliografía, para quienes quieran ver el motor.</p>
@@ -478,7 +478,7 @@ def armar_periodistas(remitente: str, para: list[str], datos: Path | None = None
      b("Dolarización de portafolios:") + " la devaluación esperada en el mercado de futuros, las ventas de futuros del Banco Central, los depósitos en dólares, las compras de dólares de las personas y el financiamiento neto del Tesoro en instrumentos atados al dólar.",
      b("Extranjerización de portafolios:") + " la diferencia entre el contado con liquidación y el MEP, la volatilidad del contado con liquidación y el riesgo país."])}
 <h2 style="{h2}">Cómo se construye</h2>
-<p style="{txt}">Cada indicador se compara con su comportamiento habitual de los dos años anteriores. Los pesos se determinan con una técnica estadística, el análisis de {b("componentes principales")}, que identifica el movimiento común entre los indicadores. Puede pensarse como un coro: lo que importa no es una voz aislada, sino lo que canta la mayoría a la vez. Los indicadores que acompañan ese movimiento común pesan más; los que se mueven por su cuenta, menos.</p>
+<p style="{txt}">Cada indicador se compara con su comportamiento habitual de los dos años anteriores. Los pesos se determinan con una técnica estadística, el análisis de {b("componentes principales")}, que identifica el movimiento común entre los indicadores. Puede pensarse como una clase de baile: lo que importa no es quien se equivoca de paso, sino hacia dónde se mueve la mayoría a la vez. Los indicadores que acompañan ese movimiento común pesan más; los que se mueven por su cuenta, menos.</p>
 <p style="{txt}">El valor diario es el promedio del último mes. De este modo, el índice refleja la presión de fondo y no las oscilaciones de una jornada.</p>
 <h2 style="{h2}">Qué muestra la historia</h2>
 <p style="{txt}">En los tres meses previos a las elecciones de octubre de 2019, 2023 y 2025, el índice se ubicó por encima de 65 entre el 81% y el 100% de los días. Con las elecciones presidenciales de 2027 en el horizonte, el Termómetro cambiario busca ofrecer una señal temprana y basada en reglas públicas sobre la evolución de la presión cambiaria.</p>
