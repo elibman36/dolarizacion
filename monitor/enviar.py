@@ -37,6 +37,11 @@ log = logging.getLogger(__name__)
 
 TABLERO = "https://dolar.fund.ar/"
 SUSCRIPCION = "elibman@fund.ar"
+# "Explicado fácil" en tres líneas: va en cada envío de las claves.
+RESUMEN = ("El Termómetro cambiario mide, de 0 a 100, la presión sobre el peso. Junta 13 señales "
+           "(el dólar, las reservas, la tasa, la cobertura en dólares y la deuda) y las escucha como a un coro: "
+           "cuando muchas suben a la vez, el índice sube. Cerca de 50 todo está normal; arriba de 65 hay tensión "
+           "y abajo de 35, calma.")
 ASSETS = Path(__file__).parent / "assets"
 ICONO = ASSETS / "icono_fundar_blanco.png"
 LOGO_NEGRO = ASSETS / "logo_fundar_negro.png"
@@ -185,8 +190,8 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
             return "sin cambios", MUTED
         return f"{'↑' if dv > 0 else '↓'} {_n(abs(dv), 1)} pts", "#C4505A" if dv > 0 else "#2E8A66"
 
-    plano = [f"DOLARÓMETRO · LA SEMANA DEL {semana.upper()}", "",
-             intro, "", "Al cierre del viernes (de 0 a 100; 50 es neutral):"]
+    plano = [f"TERMÓMETRO CAMBIARIO · LA SEMANA DEL {semana.upper()}", "",
+             intro, "", RESUMEN, "", "Al cierre del viernes (de 0 a 100; 50 es neutral):"]
     for num, nombre, dv, _ in cifras:
         plano.append(f"- {nombre}: {num} ({_delta(dv)[0] or 's/d'} frente al viernes anterior)")
     plano.append("")
@@ -221,7 +226,7 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
                       f"¿Qué pasó en la semana?</h2>{t}</td></tr>")
     graf_html = ("" if grafico is None else
                  f"<tr><td align='center' style='padding:28px 0 0'><img src='cid:{graf_cid[1:-1]}' width='{ANCHO}' "
-                 f"alt='Índice de Dolarización en el último año' style='display:block;width:100%;max-width:{ANCHO}px;border:0'></td></tr>")
+                 f"alt='Termómetro cambiario en el último año' style='display:block;width:100%;max-width:{ANCHO}px;border:0'></td></tr>")
     baja = f"mailto:{SUSCRIPCION}?subject=" + "Baja%20del%20Term%C3%B3metro%20cambiario"
     cuerpo = f"""<!doctype html><html lang="es"><body style="margin:0;padding:0;background:#FFFFFF">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF">
@@ -233,7 +238,7 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
 <table role="presentation" width="{ANCHO}" cellpadding="0" cellspacing="0" style="max-width:{ANCHO}px;width:100%">
   <tr><td><h1 style="{p};font-size:19px;font-weight:700;color:{INK}">Termómetro cambiario</h1>
     <p style="{p};font-size:12px;font-weight:700;line-height:1.5;color:{INK};margin-top:14px">{html.escape(intro)}</p>
-    <p style="{p};font-size:11.5px;line-height:1.55;color:{INK2};margin-top:10px">El Índice de Dolarización resume 13 indicadores del mercado de cambios, las reservas, la tasa en pesos, la devaluación esperada en futuros, los depósitos en dólares y la deuda en un termómetro de 0 a 100, con 50 como neutral. Se calcula todos los días con datos del BCRA, Ámbito, ArgentinaDatos, A3 Mercados y la Secretaría de Finanzas.</p></td></tr>
+    <p style="{p};font-size:11.5px;line-height:1.55;color:{INK2};margin-top:10px">{html.escape(RESUMEN)}</p></td></tr>
   <tr><td style="padding:34px 0 18px"><h2 style="{p};font-size:16px;font-weight:700;color:{INK}">¿Qué nos dice la última semana ({html.escape(semana)})?</h2></td></tr>
   <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>{cifras_html}</tr></table>{resto_html}</td></tr>
   {texto_html}
@@ -349,7 +354,7 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
     <a href="https://fund.ar" style="color:#FFFFFF;font-size:10px">fund.ar</a></td>
 </tr></table></td></tr>
 </table></body></html>"""
-    plano = ["EL DOLARÓMETRO, EXPLICADO FÁCIL", "",
+    plano = ["EL TERMÓMETRO CAMBIARIO, EXPLICADO FÁCIL", "",
              "Es un termómetro de la presión sobre el peso. Va de 0 a 100. Cerca de 50 todo está normal; arriba de 65 sube la tensión y, cerca de 100, el termómetro entra en ebullición: cada vez más gente quiere sacarse los pesos de encima; abajo de 35 hay enfriamiento y calma.", ""]
     if h.get("indice") is not None:
         plano += [f"Hoy marca {_signo(h['indice'])} ({_tramo(h['indice']).lower()}).", ""]
