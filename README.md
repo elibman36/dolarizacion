@@ -52,6 +52,12 @@ guarda y las demás no hacen nada; por eso el tablero se presenta como de
 sólo guarda si desde la noche anterior no se guardó nada, para que el
 tablero no cambie durante el día. En cada corrida:
 
+Además, `.github/workflows/despertador.yml` espera dentro de GitHub y
+dispara la actualización a las 23:15 (y de respaldo a la 1:15) de las
+noches de lunes a viernes, como si alguien tocara *Run workflow*: esos
+disparos no se atrasan. Cada corrida se relanza sola antes del límite de 6
+horas. Se apaga desde *Actions → Despertador → Disable workflow*.
+
 1. Descarga las series.
 2. Recalcula el ID.
 3. Commitea `data/`.

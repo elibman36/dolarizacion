@@ -1,0 +1,85 @@
+name: Despertador (dispara la actualización a horario)
+
+# GitHub atrasa muchísimo las corridas programadas (cron) de este repo: las de
+# las 23 hs llegan a la tarde del día siguiente. Los disparos manuales
+# (workflow_dispatch) no se atrasan. Este workflow espera dentro de GitHub
+# hasta la hora de actualizar y dispara actualizar.yml como si alguien tocara
+# "Run workflow". Como cada corrida dura como máximo 6 horas, antes de ese
+# límite se vuelve a lanzar a sí mismo: queda una cadena que no se corta.
+#
+# Horarios (hora argentina), las noches de lunes a viernes: 23:15 y, de
+# respaldo, 1:15. Las corridas programadas de actualizar.yml siguen como
+# respaldo: si encuentran los datos ya guardados, no hacen nada.
+#
+# Usa sólo el permiso del propio repo (GITHUB_TOKEN): no hace falta crear
+# tokens ni usar servicios externos. En repos públicos no consume minutos
+# pagos. Para apagarlo: Actions → Despertador → "..." → Disable workflow.
+
+on:
+  # Al mergear este archivo arranca la cadena sola.
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/despertador.yml"
+  workflow_dispatch:
+  # Si la cadena se cortara, la vuelve a arrancar (aunque GitHub la atrase).
+  schedule:
+    - cron: "41 */6 * * *"
+
+permissions:
+  actions: write
+  contents: read
+
+# Un solo despertador a la vez: si se lanza otro mientras uno espera, queda en
+# cola y arranca cuando el anterior termina.
+concurrency:
+  group: despertador
+  cancel-in-progress: false
+
+jobs:
+  esperar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Calcular cuánto esperar
+        id: plan
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import datetime as dt
+          ar = dt.timezone(dt.timedelta(hours=-3))
+          ahora = dt.datetime.now(ar)
+          hoy = ahora.replace(hour=0, minute=0, second=0, microsecond=0)
+          objetivos = []
+          for i in range(-1, 5):
+              d = hoy + dt.timedelta(days=i)
+              if d.weekday() < 5:  # noches de lunes a viernes
+                  objetivos.append(d.replace(hour=23, minute=15))
+                  objetivos.append(d + dt.timedelta(days=1, hours=1, minutes=15))
+          prox = min(t for t in objetivos if t > ahora + dt.timedelta(minutes=1))
+          falta = (prox - ahora).total_seconds()
+          tope = 320 * 60  # margen bajo el límite de 6 horas por corrida
+          if falta <= tope:
+              print(f"espera={int(falta)}")
+              print("disparar=si")
+          else:
+              print(f"espera={tope}")
+              print("disparar=no")
+          print(f"proximo={prox:%Y-%m-%d %H:%M}")
+          PY
+          cat "$GITHUB_OUTPUT"
+
+      - name: Esperar
+        run: |
+          echo "Próxima actualización: ${{ steps.plan.outputs.proximo }} (hora argentina)."
+          sleep ${{ steps.plan.outputs.espera }}
+
+      - name: Disparar la actualización
+        if: steps.plan.outputs.disparar == 'si'
+        run: gh api -X POST "repos/$REPO/actions/workflows/actualizar.yml/dispatches" -f ref=main
+
+      - name: Relanzar el despertador
+        if: ${{ !cancelled() }}
+        run: gh api -X POST "repos/$REPO/actions/workflows/despertador.yml/dispatches" -f ref=main
